@@ -159,7 +159,7 @@ export const CITIES_DATA: Record<string, CityCostData> = {
     groceries: 210,
     leisure: 130,
     phoneWifiMisc: 45,
-    description: 'Prakhar’s university city! Outstanding balance of affordability, CS research, and student life.',
+    description: 'My university city. Outstanding balance of affordability, CS research, and student life.',
     notableUnis: ['University of Bremen', 'Hochschule Bremen']
   },
   Hannover: {

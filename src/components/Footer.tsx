@@ -1,335 +1,41 @@
-import React, { useState } from 'react';
-import { 
-  Youtube, 
-  Linkedin, 
-  Send, 
-  Instagram, 
-  Mail, 
-  ArrowRight, 
-  Check, 
-  MapPin, 
-  ExternalLink,
-  Calendar,
-  Heart,
-  Calculator,
-  AlertCircle,
-  Loader2,
-  CheckCircle2
-} from 'lucide-react';
+import React from 'react';
 import { PERSONAL_INFO } from '../data/siteData';
-import { ThemeToggle } from './ThemeToggle';
-import { validateEmailClient, verifyEmailWithAbstractApi } from '../lib/emailValidation';
 
-interface FooterProps {
-  onBookCallClick: () => void;
-}
+const LINKS: Array<[string, string]> = [
+  ['YouTube', PERSONAL_INFO.socials.youtube],
+  ['Instagram, student guides', PERSONAL_INFO.socials.brandInstagram],
+  ['Instagram, personal', PERSONAL_INFO.socials.personalInstagram],
+  ['LinkedIn', PERSONAL_INFO.socials.linkedin],
+  ['Telegram community', PERSONAL_INFO.socials.telegram],
+  ['Topmate', PERSONAL_INFO.socials.topmate],
+];
 
-export const Footer: React.FC<FooterProps> = ({ onBookCallClick }) => {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [deliverabilityInfo, setDeliverabilityInfo] = useState<string | null>(null);
-
-  /**
-   * Captures user email input, executes Abstract API email verification,
-   * inspects is_valid_format and deliverability fields, and updates UI with
-   * success or error message.
-   */
-  const handleNewsletter = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setDeliverabilityInfo(null);
-
-    // 1. Grab email address from user input
-    const trimmedEmail = email.trim();
-
-    if (!trimmedEmail) {
-      setErrorMessage('Please enter an email address.');
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      // 2. Fetch data from Abstract API endpoint with secured API key
-      // Checks is_valid_format and deliverability fields in the response
-      const result = await verifyEmailWithAbstractApi(trimmedEmail);
-
-      // 3. If valid format and deliverable, proceed with success message
-      if (result.isValid) {
-        setDeliverabilityInfo(
-          result.deliverability 
-            ? `Status: ${result.deliverability} • Verified mail exchanger`
-            : 'Email format verified'
-        );
-        setSubscribed(true);
-
-        // Store subscriber in local storage
-        try {
-          const existing = JSON.parse(localStorage.getItem('gwp_subscribers') || '[]');
-          if (!existing.includes(trimmedEmail)) {
-            existing.push(trimmedEmail);
-            localStorage.setItem('gwp_subscribers', JSON.stringify(existing));
-          }
-        } catch {
-          // ignore storage error
-        }
-      } else {
-        // 4. Otherwise, alert the user that the email is incorrect
-        setErrorMessage(result.message || 'The email address is incorrect. Please check for typos.');
-      }
-    } catch (err) {
-      console.error('Email verification error:', err);
-      setErrorMessage('The email address is incorrect or unreachable. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <footer className="relative bg-slate-100 dark:bg-[#06070B] border-t border-slate-200 dark:border-white/[0.08] pt-16 pb-12 overflow-hidden transition-colors duration-200">
-      {/* Background soft glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-48 bg-indigo-600/5 blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-slate-200 dark:border-white/[0.08]">
-          {/* Brand & Newsletter Section (Cols 5) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="brand-logo-container h-12 w-12 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 flex items-center justify-center p-1.5 overflow-hidden transition-all shadow-xs">
-                <img
-                  src="/logo.png"
-                  alt="germanywithprakhar Logo"
-                  className="brand-logo-img w-full h-full object-contain filter drop-shadow-sm"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div>
-                <span className="brand-title font-bold text-lg text-slate-900 dark:text-white tracking-tight transition-all">
-                  germany<span className="brand-accent text-cyan-600 dark:text-cyan-400">with</span>prakhar
-                </span>
-                <span className="brand-subtitle block text-xs font-mono text-slate-600 dark:text-zinc-400 transition-colors">
-                  by Prakhar Rajput • CS @ University of Bremen
-                </span>
-              </div>
-            </div>
-
-            <p className="text-sm text-slate-600 dark:text-gray-400 leading-relaxed max-w-sm">
-              Helping ambitious international students navigate university applications, APS certificates, blocked accounts, and high-paying tech careers in Germany.
-            </p>
-
-            {/* Newsletter Form */}
-            <div className="pt-2">
-              <label className="text-xs font-semibold text-slate-900 dark:text-white block mb-2 font-mono">
-                Join the weekly newsletter for tech insights and Germany survival tips.
-              </label>
-
-              {subscribed ? (
-                <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-mono space-y-1">
-                  <div className="flex items-center gap-2 font-semibold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>Welcome aboard! Verified and registered.</span>
-                  </div>
-                  {deliverabilityInfo && (
-                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400/80 pl-6">
-                      {deliverabilityInfo} • Delivery scheduled for this Sunday.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <form onSubmit={handleNewsletter} noValidate className="flex flex-col gap-2 max-w-md">
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Mail className="w-4 h-4 text-slate-400 dark:text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          id="newsletter-email-input"
-                          type="email"
-                          required
-                          pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
-                          disabled={isSubmitting}
-                          value={email}
-                          onChange={(e) => {
-                            setEmail(e.target.value);
-                            if (errorMessage) setErrorMessage(null);
-                          }}
-                          placeholder="you@domain.com"
-                          className={`w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border ${
-                            errorMessage 
-                              ? 'border-red-500 focus:border-red-500' 
-                              : 'border-slate-300 dark:border-white/15 focus:border-indigo-500'
-                          } focus:outline-none text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 font-mono transition-colors disabled:opacity-50 shadow-xs`}
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        id="newsletter-submit-btn"
-                        disabled={isSubmitting}
-                        className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-xs transition-all shadow-md shrink-0 cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Verifying...</span>
-                          </>
-                        ) : (
-                          <span>Subscribe</span>
-                        )}
-                      </button>
-                    </div>
-
-                    {/* Clear, inline error message in red text below the input field */}
-                    {errorMessage && (
-                      <p id="newsletter-error-message" className="text-red-500 text-xs font-mono flex items-center gap-1.5 mt-0.5">
-                        <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                        <span>{errorMessage}</span>
-                      </p>
-                    )}
-                  </form>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Quick Navigation Links (Cols 3) */}
-          <div className="lg:col-span-3">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-gray-400 mb-4">
-              Navigation
-            </h4>
-            <ul className="space-y-2.5 text-sm text-gray-300">
-              <li>
-                <a href="#home" className="hover:text-cyan-400 transition-colors">
-                  Home Overview
-                </a>
-              </li>
-              <li>
-                <a href="#about" className="hover:text-cyan-400 transition-colors">
-                  About &amp; Credentials (Uni Bremen)
-                </a>
-              </li>
-              <li>
-                <a href="#consulting" className="hover:text-cyan-400 transition-colors">
-                  1-on-1 Strategy Consulting
-                </a>
-              </li>
-              <li>
-                <a href="#tools" className="hover:text-cyan-400 transition-colors">
-                  German Grade Converter (KMK) &amp; Cost Estimator
-                </a>
-              </li>
-              <li>
-                <a href="#youtube" className="hover:text-cyan-400 transition-colors">
-                  Featured YouTube Video
-                </a>
-              </li>
-              <li>
-                <a href="#toolkit" className="hover:text-cyan-400 transition-colors">
-                  Student Toolkit (Blocked Account, TK)
-                </a>
-              </li>
-              <li>
-                <a href="#blog" className="hover:text-cyan-400 transition-colors">
-                  Articles &amp; Practical Advice (Blog)
-                </a>
-              </li>
-              <li>
-                <a href="#faq" className="hover:text-cyan-400 transition-colors">
-                  FAQ &amp; Live Trending News
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Socials & Location (Cols 4) */}
-          <div className="lg:col-span-4 space-y-6">
-            <div>
-              <h4 className="text-xs font-mono uppercase tracking-wider text-gray-400 mb-4">
-                Connect &amp; Follow
-              </h4>
-              <div className="flex items-center gap-3">
-                <a
-                  href={PERSONAL_INFO.socials.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="YouTube Channel"
-                  title="YouTube Channel"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-red-500/50 hover:bg-red-500/10 text-gray-300 hover:text-red-400 flex items-center justify-center transition-all"
-                >
-                  <Youtube className="w-5 h-5" />
-                </a>
-                <a
-                  href={PERSONAL_INFO.socials.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn Profile"
-                  title="LinkedIn Profile"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-blue-500/50 hover:bg-blue-500/10 text-gray-300 hover:text-blue-400 flex items-center justify-center transition-all"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a>
-                <a
-                  href={PERSONAL_INFO.socials.telegram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Telegram Community Group"
-                  title="Telegram Community"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-sky-500/50 hover:bg-sky-500/10 text-gray-300 hover:text-sky-400 flex items-center justify-center transition-all"
-                >
-                  <Send className="w-5 h-5" />
-                </a>
-                <a
-                  href={PERSONAL_INFO.socials.brandInstagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Brand Instagram @germanywithprakhar"
-                  title="Instagram (@germanywithprakhar)"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-pink-500/50 hover:bg-pink-500/10 text-gray-300 hover:text-pink-400 flex items-center justify-center transition-all"
-                >
-                  <Instagram className="w-5 h-5" />
-                </a>
-                <a
-                  href={PERSONAL_INFO.socials.topmate}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Topmate Bookings"
-                  title="Topmate Consultations"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-cyan-500/50 hover:bg-cyan-500/10 text-gray-300 hover:text-cyan-300 flex items-center justify-center transition-all"
-                >
-                  <Calendar className="w-5 h-5" />
-                </a>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs">
-              <div className="flex items-center gap-2 text-white font-semibold mb-1">
-                <MapPin className="w-3.5 h-3.5 text-red-400" />
-                <span>Bremen, Lower Saxony, Germany</span>
-              </div>
-              <p className="text-gray-400 text-[11px] leading-relaxed">
-                Mentoring sessions conducted remotely worldwide via Topmate &amp; Google Meet.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Copyright Strip */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-gray-400 text-center sm:text-left">
-          <p>© 2026 germanywithprakhar • Prakhar Rajput. All rights reserved.</p>
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-3 gap-y-2 text-[11px]">
-            <span>University of Bremen • Computer Science</span>
-            <span className="hidden sm:inline">•</span>
-            <button
-              onClick={onBookCallClick}
-              className="text-cyan-400 hover:underline cursor-pointer"
-            >
-              Book Strategy Call
-            </button>
-            <span className="hidden sm:inline">•</span>
-            <ThemeToggle id="footer-theme-toggle" />
-          </div>
-        </div>
+export const Footer: React.FC = () => (
+  <footer className="border-t border-ink">
+    <div className="mx-auto max-w-[1180px] px-5 sm:px-8 py-14 grid gap-10 md:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="max-w-[30rem]">
+        <p className="ui font-semibold">germanywithprakhar</p>
+        <p className="mt-3 text-ink-soft">
+          A student guide to Germany by Prakhar Rajput, Computer Science at the University of Bremen.
+        </p>
+        <p className="mt-5 ui text-[0.85rem] text-muted leading-snug">
+          This is advice from experience, not legal or immigration advice. Visa, blocked account and admission rules
+          change, so check them with the official source before you act. Some links are referral links.
+        </p>
+        <p className="mt-5 ui text-[0.85rem] text-muted">&copy; {new Date().getFullYear()} Prakhar Rajput</p>
       </div>
-    </footer>
-  );
-};
+
+      <nav aria-label="Find me elsewhere">
+        <ul className="ui text-[0.95rem] space-y-2">
+          {LINKS.map(([label, href]) => (
+            <li key={label}>
+              <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 decoration-1 hover:text-pen">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </footer>
+);
